@@ -135,7 +135,7 @@ class CommandRouter:
                 from .twin.build import build_all
                 r = build_all(
                     self.cfg.root, self.twin_store, owner_id=self.owner_id(),
-                    owner_names=list(self.cfg.bot_names or []) + ["a u g u s t"],
+                    owner_names=list(self.cfg.bot_names or []),
                     data_dir=self.cfg.root / "data", min_contact_msgs=30, max_contacts=40,
                 )
                 gp = r.get("global_profile") or {}
@@ -234,7 +234,7 @@ class CommandRouter:
                 return (
                     "Не нашёл экспорт.\n"
                     "Скопируй папку chats из DataExport в import "
-                    "(C:\\Users\\User\\Desktop\\Новая папка\\import\\chats) и напиши /import."
+                    "(папка import рядом с bot.py) и напиши /import."
                 )
             stick = import_stickers(self.store, folder, self.telegram, owner)
             card = refresh_style_card(self.store, owner)

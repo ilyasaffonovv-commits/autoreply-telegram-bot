@@ -126,7 +126,7 @@ class DecisionUnitTests(unittest.TestCase):
         self.assertEqual(vis["file_id"], "b")
 
     def test_guess_gender(self):
-        self.assertEqual(guess_contact_gender("Алина", "missangelssa"), "female")
+        self.assertEqual(guess_contact_gender("Алина", "miss_test"), "female")
         self.assertEqual(guess_contact_gender("Андрей", "VOK3_DT"), "male")
         self.assertEqual(guess_contact_gender("владелец", "x"), "male")
         self.assertEqual(guess_contact_gender("Am3", "am3"), "unknown")
@@ -294,7 +294,7 @@ class BusinessEngineTests(unittest.TestCase):
                 chat_id=200,
                 user_id=200,
                 message_id=304,
-                username="missangelssa",
+                username="miss_test",
                 first_name="Алина",
             )
         )
@@ -315,7 +315,7 @@ class BusinessEngineTests(unittest.TestCase):
                 chat_id=210,
                 user_id=210,
                 message_id=410,
-                username="missangelssa",
+                username="miss_test",
                 first_name="Алина",
             )
         )
@@ -549,7 +549,7 @@ class BusinessEngineTests(unittest.TestCase):
                 chat_id=231,
                 user_id=231,
                 message_id=831,
-                username="missangelssa",
+                username="miss_test",
                 first_name="Алина",
             )
         )

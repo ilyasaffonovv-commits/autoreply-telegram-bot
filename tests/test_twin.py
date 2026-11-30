@@ -197,7 +197,7 @@ class Dataset(unittest.TestCase):
         folder = ROOT / "import"
         if not folder.exists():
             self.skipTest("no import folder")
-        res = build_dataset(folder, owner_id=100000001, owner_names=["Owner", "владелец", "august"])
+        res = build_dataset(folder, owner_id=100000001, owner_names=["Owner", "владелец"])
         # HTML exports are present in the repo; expect at least a parse result
         self.assertIn(res.source.split(":")[0], {"html", "json", "none"})
         summ = res.summary()

@@ -155,7 +155,7 @@ class HardeningTests(unittest.TestCase):
                     chat_id=900,
                     user_id=900,
                     message_id=2000 + i,
-                    username="missangelssa",
+                    username="miss_test",
                     first_name="Алина",
                 )
             )
