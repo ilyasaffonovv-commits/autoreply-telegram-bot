@@ -1,0 +1,19 @@
+{
+  "telegram_token": "PUT_TELEGRAM_BOT_TOKEN_HERE",
+  "bot_username": "YourAutoReplyBot",
+  "owner_id": 0,
+  "ollama_url": "http://127.0.0.1:11434",
+  "ollama_model": "qwen3.5:4b",
+  "ollama_timeout_sec": 180,
+  "llm_primary": "local",
+  "xai_fallback": true,
+  "xai_model": "grok-4.5",
+  "memory_limit": 24,
+  "default_group_mode": "smart",
+  "status_host": "127.0.0.1",
+  "status_port": 8765,
+  "dry_run": true,
+  "reply_delay_min": 2.0,
+  "reply_delay_max": 6.5,
+  "takeover_pause_sec": 900
+}

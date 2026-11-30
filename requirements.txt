@@ -1,0 +1,4 @@
+# Owner Auto Reply Bot uses Python 3.10+ standard library only.
+# No pip packages are required.
+# Optional: install Ollama separately and pull a Qwen model:
+#   ollama pull qwen2.5
