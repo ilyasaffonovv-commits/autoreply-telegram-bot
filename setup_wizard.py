@@ -3,7 +3,7 @@
 START.bat runs it automatically when config.json is missing. It asks a few questions,
 checks the token and writes config.json. Run it again with --reset to change the answers.
 
-Flags: --reset  --lang ru|en
+Flags: --reset  --console (text questions instead of a window)  --lang ru|en
 """
 from __future__ import annotations
 
@@ -41,6 +41,13 @@ T = {
         "model_pull": "Скачать сейчас? [Y/n]",
         "saved": "Готово: настройки в config.json. Бот стартует в безопасном режиме (dry_run): ответы приходят тебе черновиками.",
         "next": "Дальше: Telegram -> Настройки -> Telegram Business -> Чат-боты -> выбери своего бота.",
+        "f_intro": "Ответь на 3 вопроса. Бот потом сам запустится в безопасном режиме: ответы будут приходить тебе черновиками.",
+        "f_token": "Токен бота", "f_token_h": "Создай бота у @BotFather командой /newbot и вставь токен сюда.",
+        "f_owner": "Твой Telegram id (число)", "f_owner_h": "Напиши боту @userinfobot, он ответит твоим id.",
+        "f_brain": "Чем отвечать?", "f_brain_1": "Ollama: бесплатно, работает на твоём ПК", "f_brain_2": "Grok: платно, умнее",
+        "f_grok": "Ключ xAI (только если выбрал Grok)", "f_model": "Модель Ollama",
+        "checking": "Проверяю...", "ok": "Готово", "cancel": "Отмена", "yes": "Да", "no": "Нет",
+        "pull_q": "Модель {m} ещё не скачана. Скачать сейчас? Это может занять несколько минут.",
     },
     "en": {
         "title": "Autoreply bot: first-time setup",
@@ -61,6 +68,13 @@ T = {
         "model_pull": "Download it now? [Y/n]",
         "saved": "Done: settings saved to config.json. The bot starts in safe mode (dry_run): replies arrive to you as drafts.",
         "next": "Next: Telegram -> Settings -> Telegram Business -> Chatbots -> pick your bot.",
+        "f_intro": "Answer 3 questions. The bot then starts in safe mode: replies arrive to you as drafts.",
+        "f_token": "Bot token", "f_token_h": "Create a bot with @BotFather (/newbot) and paste the token here.",
+        "f_owner": "Your Telegram id (a number)", "f_owner_h": "Message @userinfobot, it replies with your id.",
+        "f_brain": "What writes the replies?", "f_brain_1": "Ollama: free, runs on your PC", "f_brain_2": "Grok: paid, smarter",
+        "f_grok": "xAI key (only if you picked Grok)", "f_model": "Ollama model",
+        "checking": "Checking...", "ok": "Done", "cancel": "Cancel", "yes": "Yes", "no": "No",
+        "pull_q": "Model {m} is not downloaded yet. Download it now? It can take a few minutes.",
     },
 }
 L = T["en"]
@@ -127,11 +141,85 @@ def configured() -> bool:
     return bool(re.fullmatch(r"\d{6,}:[A-Za-z0-9_-]{20,}", tok)) and int(c.get("owner_id") or 0) > 0
 
 
+def run_gui(argv: list[str]) -> int | None:
+    """Window version of the questions. Returns an exit code, or None when no window is possible."""
+    global L
+    try:
+        import wizard_gui as g
+        if not g.available():
+            return None
+    except Exception:
+        return None
+    lang = None
+    if "--lang" in argv and argv.index("--lang") + 1 < len(argv):
+        lang = argv[argv.index("--lang") + 1]
+    if lang not in T:
+        lang = g.pick_language()
+        if lang is None:
+            return 1
+    L = T[lang]
+    cfg = json.loads(EXAMPLE.read_text(encoding="utf-8"))
+    found = {"user": ""}
+
+    def v_token(v: str) -> str | None:
+        if not re.fullmatch(r"\d{6,}:[A-Za-z0-9_-]{20,}", v):
+            return L["token_fmt"]
+        status, user = check_token(v)
+        if status == "bad":
+            return L["token_bad"]
+        found["user"] = user
+        return None
+
+    def v_owner(v: str) -> str | None:
+        return None if v.isdigit() and int(v) > 0 else L["owner_bad"]
+
+    fields = [
+        {"key": "token", "label": L["f_token"], "hint": L["f_token_h"], "validate": v_token},
+        {"key": "owner", "label": L["f_owner"], "hint": L["f_owner_h"], "validate": v_owner},
+        {"key": "brain", "label": L["f_brain"], "kind": "choice", "default": "1",
+         "choices": [("1", L["f_brain_1"]), ("2", L["f_brain_2"])]},
+        {"key": "grok", "label": L["f_grok"], "kind": "secret"},
+        {"key": "model", "label": L["f_model"], "default": cfg["ollama_model"]},
+    ]
+    res = g.run_form(L["title"], L["f_intro"], fields, L["ok"], L["cancel"])
+    if res is None:
+        return 1
+    cfg["telegram_token"] = res["token"]
+    if found["user"]:
+        cfg["bot_username"] = found["user"]
+    cfg["owner_id"] = int(res["owner"])
+    if res["brain"] == "2" and res["grok"]:
+        cfg["xai_api_key"] = res["grok"]
+        cfg["llm_primary"] = "grok"
+    else:
+        cfg["llm_primary"] = "local"
+        cfg["ollama_model"] = res["model"] or cfg["ollama_model"]
+    notes = []
+    if cfg["llm_primary"] == "local":
+        have = ollama_models(cfg["ollama_url"])
+        m = cfg["ollama_model"]
+        if have is None:
+            notes.append(L["ollama_down"])
+        elif m not in have:
+            if shutil.which("ollama") and g.ask_yes(L["title"], L["pull_q"].format(m=m), L["yes"], L["no"]):
+                subprocess.call(["ollama", "pull", m])
+            else:
+                notes.append(L["model_missing"].format(m=m))
+    cfg["dry_run"] = True
+    CONFIG.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    g.info(L["title"], "\n\n".join([L["saved"], *notes, L["next"]]), L["ok"])
+    return 0
+
+
 def main(argv: list[str]) -> int:
     global L
     os.chdir(ROOT)
     if configured() and "--reset" not in argv:
         return 0
+    if "--console" not in argv:
+        code = run_gui(argv)
+        if code is not None:
+            return code
     L = T[pick_language(argv)]
     print("\n=== " + L["title"] + " ===\n")
     cfg = json.loads(EXAMPLE.read_text(encoding="utf-8"))

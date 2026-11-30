@@ -67,7 +67,7 @@ In dry run, the last step sends the draft to you instead.
 | Whisper (`whisper-ctranslate2` or `faster-whisper`) | optional | Local voice-to-text. Without it, voice messages are not transcribed. |
 
 ## Quick start
-**Easiest way.** Double-click **`START.bat`**. On the first run it asks for your bot token and your Telegram id, checks the token, picks the brain (Ollama or Grok), writes `config.json` and starts the bot in safe mode (drafts only). No file editing needed. The manual steps below are for people who prefer them.
+**Easiest way.** Double-click **`START.bat`**. On the first run it asks for your bot token and your Telegram id, checks the token, picks the brain (Ollama or Grok), writes `config.json` and starts the bot in safe mode (drafts only). No file editing needed. The manual steps below are for people who prefer them. The questions come in a simple window (`START.bat --console` for text questions).
 
 Manual way:
 1. Copy `config.example.json` to `config.json`.
