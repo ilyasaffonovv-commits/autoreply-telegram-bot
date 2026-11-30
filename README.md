@@ -4,6 +4,8 @@
 
 A local auto-reply bot for your **personal Telegram account**. People write to you in a normal private chat. The bot drafts the answer in your own style and sends it as you, through Telegram Business. Nothing is hosted for you: it runs on your PC.
 
+**No git needed:** [download the latest zip](https://github.com/ilyasaffonovv-commits/autoreply-telegram-bot/releases/latest), unpack, double-click `START.bat` (Windows).
+
 ![python](https://img.shields.io/badge/python-3.10%2B-blue) ![deps](https://img.shields.io/badge/dependencies-none-brightgreen) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
 
 > **This is a template, not a service.** There are no keys, tokens or personal data in this repository. You bring your own bot token and your own model.

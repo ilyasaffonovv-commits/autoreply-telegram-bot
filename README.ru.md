@@ -4,6 +4,8 @@
 
 Локальный бот-автоответчик для твоего **личного аккаунта Telegram**. Люди пишут тебе в обычную личку. Бот готовит ответ в твоём стиле и отправляет его от твоего имени через Telegram Business. Ничего не хостится у третьих лиц: всё работает на твоём ПК.
 
+**Git не нужен:** [скачай свежий zip](https://github.com/ilyasaffonovv-commits/autoreply-telegram-bot/releases/latest), распакуй, дважды кликни `START.bat` (Windows).
+
 ![python](https://img.shields.io/badge/python-3.10%2B-blue) ![deps](https://img.shields.io/badge/зависимости-нет-brightgreen) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
 
 > **Это шаблон, а не сервис.** В репозитории нет ключей, токенов и личных данных. Свой токен бота и свою модель ты подставляешь сам.
