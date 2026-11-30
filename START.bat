@@ -39,6 +39,11 @@ if not defined PYEXE (
 )
 
 echo Python: %PYEXE%
+%PYEXE% setup_wizard.py %*
+if errorlevel 1 (
+  pause
+  exit /b 1
+)
 where ffmpeg >nul 2>&1
 if errorlevel 1 (
   echo ffmpeg: missing. Video uses thumbnail only.
