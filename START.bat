@@ -30,6 +30,15 @@ if not defined PYEXE (
 )
 
 if not defined PYEXE (
+    where winget >nul 2>nul && (
+        echo Python 3.10 or newer was not found. Installing Python 3.12 with winget, about 100 MB, one time.
+        echo Python не найден. Ставлю Python 3.12 через winget, около 100 МБ, один раз.
+        winget install -e --id Python.Python.3.12 --scope user --silent --accept-package-agreements --accept-source-agreements
+        if exist "%LOCALAPPDATA%\Programs\Python\Python312\python.exe" set PYEXE="%LOCALAPPDATA%\Programs\Python\Python312\python.exe"
+    )
+)
+
+if not defined PYEXE (
   echo [ERROR] Python not found.
   echo Install Python 3.10+ from python.org
   echo Check "Add python.exe to PATH"
